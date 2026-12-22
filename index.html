@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MH7 API Online</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 680px; margin: 40px auto; padding: 0 16px; }
+    input { width: 75%; padding: 10px; font-size: 16px; }
+    button { padding: 10px 16px; font-size: 16px; cursor: pointer; }
+    pre { white-space: pre-wrap; background: #f4f4f4; padding: 14px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h2>MH7 Live API (Vercel)</h2>
+  <p>Endpoint: <code>/api/ask?q=gdp+kya+hai</code></p>
+  <input id="q" placeholder="Sawal likhein (e.g. ayah 2:255 ya gdp kya hai)" />
+  <button onclick="ask()">Send</button>
+  <pre id="out">Jawab yahan aayega...</pre>
+  <script>
+    async function ask() {
+      const q = document.getElementById("q").value.trim();
+      if (!q) return;
+      document.getElementById("out").textContent = "Loading...";
+      const res = await fetch("/api/ask?q=" + encodeURIComponent(q));
+      const data = await res.json();
+      document.getElementById("out").textContent = data.answer || JSON.stringify(data);
+    }
+  </script>
+</body>
+</html>
