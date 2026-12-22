@@ -1,7 +1,1 @@
-{
-  "functions": {
-    "api/ask.py": {
-      "includeFiles": "{mh7_qa_bot.py,data/**}"
-    }
-  }
-}
+{}
