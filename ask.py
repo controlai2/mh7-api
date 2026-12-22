@@ -8,13 +8,16 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import mh7_qa_bot as bot
-
-bot.QA_FILE = ROOT / "data" / "qa_pairs.jsonl"
-bot.QURAN_FILE = ROOT / "data" / "quran_complete.json"
-
-QA_ITEMS = bot.load_qa()
-QURAN_DATA = bot.load_quran()
+try:
+    import mh7_qa_bot as bot
+    bot.QA_FILE = ROOT / "data" / "qa_pairs.jsonl"
+    bot.QURAN_FILE = ROOT / "data" / "quran_complete.json"
+    QA_ITEMS = bot.load_qa()
+    QURAN_DATA = bot.load_quran()
+except Exception:
+    bot = None
+    QA_ITEMS = []
+    QURAN_DATA = None
 
 
 class handler(BaseHTTPRequestHandler):
@@ -29,6 +32,11 @@ class handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _answer(self, question: str):
+        if bot is None:
+            return "mh7_qa_bot.py root folder mein nahi mila."
+        return bot.smart_reply(question, QA_ITEMS, quran_data=QURAN_DATA)
+
     def do_OPTIONS(self):
         self._send_json({"ok": True})
 
@@ -42,8 +50,7 @@ class handler(BaseHTTPRequestHandler):
                 "entries": len(QA_ITEMS),
                 "usage": "/api/ask?q=gdp+kya+hai",
             })
-        reply = bot.smart_reply(question, QA_ITEMS, quran_data=QURAN_DATA)
-        return self._send_json({"question": question, "answer": reply})
+        return self._send_json({"question": question, "answer": self._answer(question)})
 
     def do_POST(self):
         length = int(self.headers.get("Content-Length", 0))
@@ -55,5 +62,4 @@ class handler(BaseHTTPRequestHandler):
         question = str(data.get("q") or data.get("question") or "").strip()
         if not question:
             return self._send_json({"error": "Missing 'q'"}, status=400)
-        reply = bot.smart_reply(question, QA_ITEMS, quran_data=QURAN_DATA)
-        return self._send_json({"question": question, "answer": reply})
+        return self._send_json({"question": question, "answer": self._answer(question)})
