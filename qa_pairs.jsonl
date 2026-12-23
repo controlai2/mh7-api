@@ -88,6 +88,8 @@
 {"q": "kaise ho", "a": "Main bilkul theek hoon! Aap sunayein, kya chal raha hai?", "lang": "roman_ur"}
 {"q": "salam", "a": "Wa Alaikum Assalam! Bataiye kis cheez mein madad chahiye?", "lang": "roman_ur"}
 {"q": "aap ka naam kya hai", "a": "Mera naam MH7 hai — aap ka apna banaya hua AI model.", "lang": "roman_ur"}
+{"q": "naya sawal", "tags": ["keyword1", "keyword2"], "a": "yahan jawab likhein"}
+
 {"q": "tum kaun ho", "a": "Main MH7 hoon, jo aap ne apne computer par zero se banaya hai.", "lang": "roman_ur"}
 {"q": "tum kya kar sakte ho", "a": "Main sawalon ke jawab de sakta hoon, coding/AI guide kar sakta hoon, aur video/image script ready kar sakta hoon.", "lang": "roman_ur"}
 {"q": "gdp kya hai", "tags": ["gdp", "gdp kya hai", "gdp se kya murad", "gdp se kia murad", "gdp meaning", "gdp matlab", "gdp kia hai", "gross domestic product", "what is gdp"], "a": "GDP (Gross Domestic Product) ka matlab hai kisi mulk mein ek saal ke andar banne wali tamam cheezon (goods) aur khidmat (services) ki total keemat — yani mulk ki poori economy (maishat) ka size. GDP jitni zyada hoti hai, us mulk ka karobar aur paidawar utni badi hoti hai. Misal ke taur par America (#1), China (#2), Germany (#3), Japan (#4) aur India top 5 GDP economies mein shamil hain."}
