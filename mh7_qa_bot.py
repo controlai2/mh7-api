@@ -1,10 +1,11 @@
 """
-MH7 Smart Q&A Bot V5 (Encyclopedia + Islamic & Seerah + Verified Quran + Smart Live Wikipedia Search!)
+MH7 Smart Q&A Bot V6 (Encyclopedia + Islamic & Seerah + Verified Quran + Wikipedia + Multi-Platform Web Search!)
 Chalane ka tareeqa:
     py mh7_qa_bot.py
 Poora verified Quran offline save karne ke liye (optional, 1-time):
     py download_quran.py
 """
+import html
 import json
 import re
 import urllib.parse
@@ -69,7 +70,7 @@ def load_quran():
 
 
 def _fetch_json(url: str, timeout: int = 6):
-    req = urllib.request.Request(url, headers={"User-Agent": "MH7Bot/5.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "MH7Bot/6.0"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
@@ -156,7 +157,51 @@ def wiki_lookup(query: str):
     return None
 
 
-def smart_reply(user_msg: str, qa_items, quran_data=None, use_wiki: bool = True, use_quran_api: bool = True) -> str:
+def web_platform_search(query: str, max_results: int = 2):
+    """Free public DuckDuckGo HTML search (no login/password needed)."""
+    sites = [
+        ("Web", ""),
+        ("YouTube", "site:youtube.com"),
+        ("Instagram", "site:instagram.com"),
+        ("Threads", "site:threads.net"),
+        ("LinkedIn", "site:linkedin.com"),
+        ("X", "site:x.com"),
+    ]
+    ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+    lines = []
+    for name, op in sites:
+        q = f"{op} {query}".strip() if op else query
+        try:
+            url = "https://html.duckduckgo.com/html/?q=" + urllib.parse.quote(q)
+            req = urllib.request.Request(url, headers={"User-Agent": ua})
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                page = resp.read().decode("utf-8", errors="ignore")
+            hits = re.findall(
+                r'<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>(.*?)</a>',
+                page,
+                flags=re.S,
+            )
+            if hits:
+                lines.append(f"[{name}]")
+                for href, title_raw in hits[:max_results]:
+                    if "uddg=" in href:
+                        href = urllib.parse.parse_qs(urllib.parse.urlparse(href).query).get("uddg", [href])[0]
+                    title = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", title_raw))).strip()
+                    lines.append(f"- {title}: {href}")
+        except Exception:
+            pass
+    return "\n".join(lines) if lines else None
+
+
+def smart_reply(
+    user_msg: str,
+    qa_items,
+    quran_data=None,
+    use_wiki: bool = True,
+    use_quran_api: bool = True,
+    use_web: bool = True,
+) -> str:
+    # 0. Exact verified Quran ayah/surah lookup
     q_ans = quran_lookup(user_msg, quran_data=quran_data, use_online=use_quran_api)
     if q_ans:
         return q_ans
@@ -197,11 +242,17 @@ def smart_reply(user_msg: str, qa_items, quran_data=None, use_wiki: bool = True,
     if best_score >= 0.68 and best_ans:
         return best_ans
 
-    # 3. Smart live Wikipedia Search (works for ANY country, person, event or story!)
+    # 3. Smart live Wikipedia Search
     if use_wiki and len(norm_u) >= 3:
         wiki = wiki_lookup(user_msg)
         if wiki:
             return wiki
+
+    # 4. Multi-platform public web search (Web, YouTube, Instagram, Threads, LinkedIn, X)
+    if use_web and len(norm_u) >= 3:
+        web_res = web_platform_search(user_msg)
+        if web_res:
+            return web_res
 
     if lang == "ur":
         return "معذرت، مجھے ابھی اس سوال کا جواب نہیں ملا۔ آپ اسے data/qa_pairs.jsonl میں شامل کر سکتے ہیں!"
@@ -214,7 +265,7 @@ def main():
     qa_items = load_qa()
     quran_data = load_quran()
     q_status = f"Offline Quran ({len(quran_data)} Surahs)" if quran_data else "Live Quran API"
-    print(f"=== MH7 Smart Q&A V5 Ready ({len(qa_items)} Entries | {q_status} | Smart Wikipedia Search) ===")
+    print(f"=== MH7 Smart Q&A V6 Ready ({len(qa_items)} Entries | {q_status} | Wikipedia + Multi-Platform Web Search) ===")
     print("Tip: 'ayah 2:255', 'surah 1', ya kisi bhi mulk/shakhs/tareekh ka sawal poochhein.")
     print("Band karne ke liye 'exit' likhein.\n")
     while True:
